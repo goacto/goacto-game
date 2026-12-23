@@ -52,6 +52,7 @@ RelationshipManager="*res://autoload/RelationshipManager.gd"
 MobileUIManager="*res://autoload/MobileUIManager.gd"
 HudOverlay="*res://autoload/HudOverlay.gd"
 MilestoneShareManager="*res://autoload/MilestoneShareManager.gd"
+RenderPipeline="*res://autoload/RenderPipeline.gd"
 
 [display]
 
@@ -106,4 +107,5 @@ pointing/emulate_touch_from_mouse=true
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=2
 environment/defaults/default_clear_color=Color(0.08, 0.1, 0.15, 1)
