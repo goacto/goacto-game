@@ -29,6 +29,7 @@
 12. [Chapter 12: Camera and Viewport](#chapter-12-camera-and-viewport)
 13. [Chapter 13: Audio Management](#chapter-13-audio-management)
 14. [Chapter 14: Procedural 2D Graphics](#chapter-14-procedural-2d-graphics)
+14b. [Chapter 14b: Canvas Rendering Pipeline](#chapter-14b-canvas-rendering-pipeline)
 15. [Chapter 15: Dialog and Narrative Systems](#chapter-15-dialog-and-narrative-systems)
 
 ### Part IV: Game Systems (401-Level)
@@ -995,6 +996,21 @@ func _create_oval_ring(cx, cy, inner_rx, inner_ry, outer_rx, outer_ry, color, se
         ])
         quad.color = color
 ```
+
+---
+
+### Chapter 14b: Canvas Rendering Pipeline
+
+Mindscape stays on Godot's Mobile renderer and 2D canvas. `autoload/RenderPipeline.gd` upgrades presentation only:
+
+- A procedural studio/sky HDRI is painted into an `ImageTexture` at startup, so lighting never depends on a downloaded `.hdr` file.
+- World `Polygon2D` / `Sprite2D` nodes receive `shaders/pbr_canvas.gdshader`, which builds procedural normals and roughness, then lights the albedo with IBL plus a key light.
+- Nodes named `Shadow` receive `shaders/contact_shadow.gdshader` for a soft penumbra.
+- Scene `Background` ColorRects receive `shaders/sky_hdri.gdshader`.
+- A mouse-ignored ColorRect applies `shaders/post_cinematic.gdshader`: linearize, subtle bloom, exponential fog, ACES filmic, then sRGB.
+- Mobile / small web / touch layouts set `quality = 0`: cheaper noise, lighter bloom, no extra point lights, directional shadows off.
+
+UI panels sit outside `GameWorld`, so the grade lifts the world without washing out buttons or dialogue.
 
 ---
 
