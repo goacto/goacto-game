@@ -1,7 +1,12 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const { sendDailyPing } = require("../build/web/goacto-ping.js");
 const mem = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
+const html = fs.readFileSync(path.join(__dirname, "../build/web/index.html"), "utf8");
+const pingSrc = fs.readFileSync(path.join(__dirname, "../build/web/goacto-ping.js"), "utf8");
 
 test("one mindscape ping per local day, minimal body, CORS, no credentials", async () => {
   const calls = [];
@@ -23,4 +28,22 @@ test("opt-out (Settings > Privacy) or GPC sends nothing", async () => {
 });
 test("network failure never throws", async () => {
   assert.equal(await sendDailyPing("mindscape", { storage: mem(), gpc: false, uuid: () => "x", fetch: async () => { throw new Error("offline"); } }), false);
+});
+test("web shell does not load the ping script on page load", () => {
+  assert.equal(html.includes("goacto-ping.js"), false);
+  assert.equal(html.includes("siagentspace.com/api/ping"), false);
+});
+test("loading goacto-ping.js in a browser does not call the ping endpoint", () => {
+  const calls = [];
+  const sandbox = {
+    window: null,
+    localStorage: mem(),
+    navigator: { globalPrivacyControl: false },
+    crypto: { randomUUID: () => "6f1c2a0e-5b7d-4c1a-9e2f-3a4b5c6d7e8f" },
+    fetch: async (url) => { calls.push(url); return { ok: true }; },
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(pingSrc, sandbox);
+  assert.equal(calls.length, 0);
+  assert.equal(typeof sandbox.goactoUsage.sendDailyPing, "function");
 });

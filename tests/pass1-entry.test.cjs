@@ -51,6 +51,9 @@ test("390px framing keeps overflow clipped and 44px tap targets", () => {
   assert.match(html, /@media \(max-width: 390px\)/);
   assert.match(html, /\.focus-log-wrap\s*\{[^}]*white-space:\s*nowrap/);
   assert.equal((html.match(/white-space:\s*nowrap/g) || []).length, 2, "only the short Focus Log label stays unwrapped");
+  assert.match(html, /<a href="https:\/\/focus\.goacto\.com">Focus Log<\/a>\./);
+  assert.equal(html.includes("Focus Log</a> ."), false, "no stray space before the Focus Log period");
+  assert.match(html, /#focus-log-diff a\s*\{[^}]*padding:\s*10px 0/);
 });
 
 test("rotate hint stays off the first-minute gate and keeps the phone-frame rules", () => {
