@@ -13,9 +13,15 @@
 <meta property="og:title" content="Mindscape by Team GOACTO" />
 <meta property="og:description" content="Mindscape: practice focus as a short browser game. Want a simple daily focus tracker? Try Focus Log. Growing Ourselves and Contributing To Others." />
 <meta property="og:site_name" content="Team GOACTO" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://mindscape.goacto.com/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Mindscape by GOACTO share card" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Mindscape by Team GOACTO" />
 <meta name="twitter:description" content="Mindscape: practice focus as a short browser game. Want a simple daily focus tracker? Try Focus Log. Growing Ourselves and Contributing To Others." />
+<meta name="twitter:image" content="https://mindscape.goacto.com/og-image.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
 
 		<style>
 html, body, #canvas {
@@ -236,8 +242,32 @@ body.gate-open #rotate-hint { display: none; }
 	line-height: 1.2;
 	cursor: pointer;
 }
-#play-btn:focus-visible {
-	outline: 3px solid #f5f0e8;
+#continue-btn {
+	appearance: none;
+	border: 0;
+	border-radius: 999px;
+	min-height: 48px;
+	min-width: 44px;
+	padding: 14px 28px;
+	background: #E8A33D;
+	color: #1a1a1a;
+	font-weight: 700;
+	font-size: 1.05rem;
+	line-height: 1.2;
+	cursor: pointer;
+}
+#continue-btn[hidden],
+#play-btn[hidden] {
+	display: none;
+}
+#play-btn:focus-visible,
+#continue-btn:focus-visible,
+#focus-log-diff a:focus-visible,
+#book-guide:focus-visible,
+#ecosystem-games:focus-visible,
+button:focus-visible,
+a:focus-visible {
+	outline: 3px solid #E8A33D;
 	outline-offset: 3px;
 }
 #session-what,
@@ -327,8 +357,8 @@ body.gate-open #rotate-hint { display: none; }
 	box-sizing: border-box;
 }
 #ecosystem-games:focus-visible {
-	outline: 2px solid #f5f0e8;
-	outline-offset: 2px;
+	outline: 3px solid #E8A33D;
+	outline-offset: 3px;
 }
 @media (max-width: 390px) {
 	#play-gate { padding: 16px 16px 10px; }
@@ -338,11 +368,13 @@ body.gate-open #rotate-hint { display: none; }
 	#book-guide { font-size: 0.95rem; }
 	#ecosystem-games { font-size: 0.78rem; }
 	#play-btn { width: min(100%, 18rem); }
+	#continue-btn { width: min(100%, 20rem); }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <script src="play-progress.js"></script>
+<script src="resume-progress.js"></script>
 	</head>
 	<body class="gate-open">
 		<div id="rotate-hint" role="status">Turn your phone sideways</div>
@@ -355,7 +387,7 @@ body.gate-open #rotate-hint { display: none; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--false use-filter--true" src="index.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--false use-filter--true" src="index.png" alt="Mindscape loading splash">
 			<progress id="status-progress" role="progressbar" aria-label="Game download progress" aria-valuemin="0"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -364,11 +396,12 @@ body.gate-open #rotate-hint { display: none; }
 		<!-- Gate: shell paints first; WASM/PCK load only after Play (LCP/TBT/TTI). -->
 		<div id="play-gate">
 			<div id="play-gate-main">
-			<img id="play-gate-icon" src="index.icon.png" width="88" height="88" alt="" />
+			<img id="play-gate-icon" src="index.icon.png" width="88" height="88" alt="Mindscape icon" />
 			<h1>Mindscape</h1>
 			<p id="play-gate-tagline">A calm focus game from Team GOACTO. Growing Ourselves and Contributing To Others.</p>
 			<p id="early-access">Early access. Free to play in your browser.</p>
 			<button id="play-btn" type="button">Play free now</button>
+			<button id="continue-btn" type="button" hidden>Continue where you left off</button>
 			<p id="session-what">A session is a few quiet minutes of real focus.</p>
 			<p id="wifi-hint">Use Wi-Fi</p>
 			<p id="load-size">Loads about 85 MB the first time.</p>
@@ -389,7 +422,11 @@ body.gate-open #rotate-hint { display: none; }
 (function () {
 	const gate = document.getElementById('play-gate');
 	const btn = document.getElementById('play-btn');
+	const continueBtn = document.getElementById('continue-btn');
+	const playLabel = btn.textContent;
+	const continueLabel = continueBtn ? continueBtn.textContent : '';
 	let started = false;
+	let resumeVisit = false;
 
 	function loadScript(src) {
 		return new Promise(function (resolve, reject) {
@@ -410,9 +447,60 @@ body.gate-open #rotate-hint { display: none; }
 		expectedTotalBytes: function () { return 0; },
 		updateProgressBar: function () { return { determinate: false, percent: 0, label: 'Downloading…' }; },
 	};
+	const RP = window.GoactoResumeProgress || {
+		hasLocalProgress: function () { return false; },
+		markLocalProgress: function () { return null; },
+		applyResumeCta: function () { return false; },
+		requestResume: function () { return false; },
+	};
+
+	function storage() {
+		try { return window.localStorage; } catch (err) { return null; }
+	}
+
+	function refreshResumeCta() {
+		resumeVisit = RP.applyResumeCta(btn, continueBtn, storage());
+		return resumeVisit;
+	}
+
+	function detectGodotSave() {
+		if (!window.indexedDB || typeof indexedDB.databases !== 'function') {
+			return Promise.resolve(false);
+		}
+		return indexedDB.databases().then(function (dbs) {
+			return (dbs || []).some(function (db) {
+				return /userfs|godot|mindscape/i.test(String(db && db.name || ''));
+			});
+		}).catch(function () { return false; });
+	}
+
+	function hideEntryButtons() {
+		btn.style.display = 'none';
+		if (continueBtn) continueBtn.style.display = 'none';
+	}
+
+	function restoreEntryButtons(failedLabel) {
+		gateProgressWrap.setAttribute('data-active', '0');
+		btn.disabled = false;
+		if (continueBtn) continueBtn.disabled = false;
+		refreshResumeCta();
+		if (resumeVisit && continueBtn) {
+			continueBtn.textContent = failedLabel || continueLabel;
+		} else {
+			btn.style.display = '';
+			btn.textContent = failedLabel || playLabel;
+		}
+	}
+
+	refreshResumeCta();
+	detectGodotSave().then(function (found) {
+		if (!found) return;
+		RP.markLocalProgress(storage(), { saved: true, spot: 'saved-game' });
+		if (!started) refreshResumeCta();
+	});
 
 	function showGateProgress() {
-		btn.style.display = 'none';
+		hideEntryButtons();
 		gateProgressWrap.setAttribute('data-active', '1');
 		PP.updateProgressBar(gateProgress, gateProgressLabel, 0, 0, {});
 	}
@@ -422,11 +510,15 @@ body.gate-open #rotate-hint { display: none; }
 		document.body.classList.remove('gate-open');
 	}
 
-	function startEngine() {
+	function startEngine(fromResume) {
 		if (started) return;
 		started = true;
+		RP.markLocalProgress(storage(), { spot: fromResume ? 'resume' : 'play-gate' });
+		if (fromResume) RP.requestResume(window);
 		btn.disabled = true;
-		btn.textContent = 'Loading…';
+		if (continueBtn) continueBtn.disabled = true;
+		if (fromResume && continueBtn) continueBtn.textContent = 'Loading…';
+		else btn.textContent = 'Loading…';
 		showGateProgress();
 
 		loadScript('index.js').then(function () {
@@ -479,10 +571,7 @@ body.gate-open #rotate-hint { display: none; }
 				}
 				setStatusMode('notice');
 				initializing = false;
-				gateProgressWrap.setAttribute('data-active', '0');
-				btn.style.display = '';
-				btn.disabled = false;
-				btn.textContent = 'Try again';
+				restoreEntryButtons('Try again');
 				started = false;
 			}
 
@@ -514,16 +603,16 @@ body.gate-open #rotate-hint { display: none; }
 			}, displayFailureNotice);
 		}).catch(function (err) {
 			console.error(err);
-			gateProgressWrap.setAttribute('data-active', '0');
-			btn.style.display = '';
-			btn.disabled = false;
-			btn.textContent = 'Try again';
+			restoreEntryButtons('Try again');
 			started = false;
 			alert('Could not load the game engine. Check your connection and try again.');
 		});
 	}
 
-	btn.addEventListener('click', startEngine);
+	btn.addEventListener('click', function () { startEngine(false); });
+	if (continueBtn) {
+		continueBtn.addEventListener('click', function () { startEngine(true); });
+	}
 })();
 		</script>
 
