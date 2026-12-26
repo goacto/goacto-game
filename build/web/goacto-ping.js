@@ -29,6 +29,6 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else {
     root.goactoUsage = api;
-    try { sendDailyPing("mindscape", { storage: root.localStorage, fetch: root.fetch.bind(root) }); } catch (e) {}
+    // Page load no longer sends https://siagentspace.com/api/ping.
   }
 })(typeof window !== "undefined" ? window : globalThis);
