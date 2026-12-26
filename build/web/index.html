@@ -167,7 +167,7 @@ body {
 }
 body.gate-open #rotate-hint { display: none; }
 
-/* Play overlay only. The book-guide footer leaves with the gate, so it never sits on the game canvas. */
+/* Play overlay only. The shell footer leaves with the gate, so it never sits on the game canvas. */
 #play-gate {
 	position: fixed;
 	inset: 0;
@@ -286,6 +286,9 @@ body.gate-open #rotate-hint { display: none; }
 }
 #shell-footer {
 	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
 	width: 100%;
 	max-width: 100%;
 	padding: 8px 8px 4px;
@@ -304,12 +307,36 @@ body.gate-open #rotate-hint { display: none; }
 	text-underline-offset: 3px;
 	box-sizing: border-box;
 }
+#ecosystem-games {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 8px 12px;
+	color: #c8c0b4;
+	font-size: 0.8rem;
+	font-weight: 500;
+	line-height: 1.35;
+	text-align: center;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	opacity: 0.78;
+	overflow-wrap: anywhere;
+	box-sizing: border-box;
+}
+#ecosystem-games:focus-visible {
+	outline: 2px solid #f5f0e8;
+	outline-offset: 2px;
+}
 @media (max-width: 390px) {
 	#play-gate { padding: 16px 16px 10px; }
 	#play-gate-icon { width: 72px; height: 72px; margin-bottom: 10px; }
 	#play-gate h1 { font-size: 1.6rem; }
 	#focus-log-diff,
 	#book-guide { font-size: 0.95rem; }
+	#ecosystem-games { font-size: 0.78rem; }
 	#play-btn { width: min(100%, 18rem); }
 }
 		</style>
@@ -355,6 +382,7 @@ body.gate-open #rotate-hint { display: none; }
 			</div>
 			<footer id="shell-footer">
 				<a id="book-guide" href="https://goacto.com/pages/free-book-guide">Free one-page book guide</a>
+				<a id="ecosystem-games" href="https://goacto.com/pages/games" target="_blank" rel="noopener noreferrer">Explore all GOACTO games and tools</a>
 			</footer>
 		</div>
 		<script>
