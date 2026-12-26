@@ -262,6 +262,7 @@ body.gate-open #rotate-hint { display: none; }
 }
 #play-btn:focus-visible,
 #continue-btn:focus-visible,
+#sound-toggle:focus-visible,
 #focus-log-diff a:focus-visible,
 #book-guide:focus-visible,
 #ecosystem-games:focus-visible,
@@ -269,6 +270,26 @@ button:focus-visible,
 a:focus-visible {
 	outline: 3px solid #E8A33D;
 	outline-offset: 3px;
+}
+#sound-toggle {
+	appearance: none;
+	border: 1px solid #5a5348;
+	border-radius: 999px;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 10px 16px;
+	margin: 0 0 8px;
+	background: transparent;
+	color: #c8c0b4;
+	font-weight: 600;
+	font-size: 0.9rem;
+	line-height: 1.2;
+	cursor: pointer;
+	box-sizing: border-box;
+}
+#sound-toggle[aria-pressed="true"] {
+	border-color: #E8A33D;
+	color: #E8A33D;
 }
 #session-what,
 #wifi-hint,
@@ -369,12 +390,15 @@ a:focus-visible {
 	#ecosystem-games { font-size: 0.78rem; }
 	#play-btn { width: min(100%, 18rem); }
 	#continue-btn { width: min(100%, 20rem); }
+	#sound-toggle { max-width: 100%; }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <script src="play-progress.js"></script>
 <script src="resume-progress.js"></script>
+<script src="sound-toggle.js"></script>
+<script src="sw-register.js"></script>
 	</head>
 	<body class="gate-open">
 		<div id="rotate-hint" role="status">Turn your phone sideways</div>
@@ -414,6 +438,7 @@ a:focus-visible {
 			</div>
 			</div>
 			<footer id="shell-footer">
+				<button id="sound-toggle" type="button" aria-pressed="false" aria-label="Sound off">Sound off</button>
 				<a id="book-guide" href="https://goacto.com/pages/free-book-guide">Free one-page book guide</a>
 				<a id="ecosystem-games" href="https://goacto.com/pages/games" target="_blank" rel="noopener noreferrer">Explore all GOACTO games and tools</a>
 			</footer>
@@ -457,6 +482,14 @@ a:focus-visible {
 	function storage() {
 		try { return window.localStorage; } catch (err) { return null; }
 	}
+
+	const ST = window.GoactoSoundToggle || {
+		bindSoundToggle: function () { return true; },
+		playTapIfUnmuted: function () { return false; },
+		readMuted: function () { return true; },
+	};
+	const soundBtn = document.getElementById('sound-toggle');
+	if (soundBtn) ST.bindSoundToggle(soundBtn, storage(), window);
 
 	function refreshResumeCta() {
 		resumeVisit = RP.applyResumeCta(btn, continueBtn, storage());
@@ -513,6 +546,7 @@ a:focus-visible {
 	function startEngine(fromResume) {
 		if (started) return;
 		started = true;
+		ST.playTapIfUnmuted(storage(), window);
 		RP.markLocalProgress(storage(), { spot: fromResume ? 'resume' : 'play-gate' });
 		if (fromResume) RP.requestResume(window);
 		btn.disabled = true;
@@ -614,6 +648,13 @@ a:focus-visible {
 		continueBtn.addEventListener('click', function () { startEngine(true); });
 	}
 })();
+		</script>
+		<script>
+window.addEventListener('load', function () {
+	if ('serviceWorker' in navigator && window.GoactoServiceWorker) {
+		window.GoactoServiceWorker.registerServiceWorker(window);
+	}
+});
 		</script>
 
 	</body>
