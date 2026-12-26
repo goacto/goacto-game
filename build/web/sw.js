@@ -19,6 +19,7 @@ const SHELL_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
   '/og-image.png',
+  '/favicon.ico',
 ];
 
 function isGameBinary(pathname) {

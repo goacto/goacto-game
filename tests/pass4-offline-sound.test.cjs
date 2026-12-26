@@ -64,6 +64,7 @@ test("service worker file caches the static shell with cache-first fallback", ()
   assert.match(swSrc, /\/icon-192\.png/);
   assert.match(swSrc, /\/icon-512\.png/);
   assert.match(swSrc, /\/og-image\.png/);
+  assert.match(swSrc, /\/favicon\.ico/);
   assert.match(swSrc, /isGameBinary/);
   assert.match(swSrc, /wasm\|pck/);
   for (const asset of [
@@ -79,6 +80,7 @@ test("service worker file caches the static shell with cache-first fallback", ()
     "icon-192.png",
     "icon-512.png",
     "og-image.png",
+    "favicon.ico",
   ]) {
     assert.equal(fs.existsSync(path.join(__dirname, "../build/web", asset)), true, "missing shell asset " + asset);
   }
