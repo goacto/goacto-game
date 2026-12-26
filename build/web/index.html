@@ -24,6 +24,12 @@ html, body, #canvas {
 	border: 0;
 }
 
+html, body {
+	width: 100%;
+	max-width: 100%;
+	overflow-x: hidden;
+}
+
 body {
 	color: white;
 	background-color: black;
@@ -159,6 +165,7 @@ body {
 @media (orientation: portrait) and (max-width: 500px) {
 	#rotate-hint { display: block; }
 }
+body.gate-open #rotate-hint { display: none; }
 
 /* Play overlay only. The book-guide footer leaves with the gate, so it never sits on the game canvas. */
 #play-gate {
@@ -169,11 +176,14 @@ body {
 	flex-direction: column;
 	align-items: center;
 	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
 	padding: 24px 16px 12px;
 	background: #1a1a1a;
 	color: #f5f0e8;
 	font-family: system-ui, -apple-system, sans-serif;
 	text-align: center;
+	overflow-x: hidden;
 }
 #play-gate-main {
 	flex: 1 1 auto;
@@ -182,11 +192,76 @@ body {
 	align-items: center;
 	justify-content: center;
 	width: 100%;
+	max-width: 28rem;
 	min-height: 0;
-	overflow: auto;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+#play-gate-icon {
+	width: 88px;
+	height: 88px;
+	margin: 0 0 12px;
+	border-radius: 16px;
+}
+#play-gate h1 {
+	margin: 0 0 8px;
+	font-size: 1.75rem;
+	line-height: 1.2;
+	color: #E8A33D;
+}
+#play-gate-tagline {
+	margin: 0 0 10px;
+	max-width: 28rem;
+	opacity: 0.9;
+	line-height: 1.4;
+}
+#early-access {
+	margin: 0 0 18px;
+	max-width: 28rem;
+	font-size: 0.95rem;
+	line-height: 1.4;
+	opacity: 0.92;
+}
+#play-btn {
+	appearance: none;
+	border: 0;
+	border-radius: 999px;
+	min-height: 48px;
+	min-width: 44px;
+	padding: 14px 28px;
+	background: #E8A33D;
+	color: #1a1a1a;
+	font-weight: 700;
+	font-size: 1.05rem;
+	line-height: 1.2;
+	cursor: pointer;
+}
+#play-btn:focus-visible {
+	outline: 3px solid #f5f0e8;
+	outline-offset: 3px;
+}
+#session-what,
+#wifi-hint,
+#load-size {
+	max-width: 28rem;
+}
+#session-what {
+	margin: 18px 0 8px;
+	font-size: 0.95rem;
+	opacity: 0.9;
+}
+#wifi-hint {
+	margin: 0 0 6px;
+	font-size: 0.9rem;
+	opacity: 0.85;
+}
+#load-size {
+	margin: 0 0 16px;
+	font-size: 0.9rem;
+	opacity: 0.7;
 }
 #focus-log-diff {
-	margin: 0 0 16px;
+	margin: 0;
 	max-width: 28rem;
 	font-size: 0.95rem;
 	line-height: 1.4;
@@ -196,35 +271,53 @@ body {
 #book-guide {
 	color: #E8A33D;
 }
+.focus-log-wrap {
+	white-space: nowrap;
+}
 #focus-log-diff a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 10px 0;
 	font-weight: 700;
 	white-space: nowrap;
 }
 #shell-footer {
 	flex: 0 0 auto;
 	width: 100%;
-	padding: 10px 8px 2px;
+	max-width: 100%;
+	padding: 8px 8px 4px;
 	font-size: 0.9rem;
 	line-height: 1.35;
+	box-sizing: border-box;
 }
 #book-guide {
-	display: inline-block;
-	padding: 6px 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 10px 12px;
 	text-decoration: underline;
 	text-underline-offset: 3px;
+	box-sizing: border-box;
 }
 @media (max-width: 390px) {
-	#play-gate { padding: 16px 12px 10px; }
+	#play-gate { padding: 16px 16px 10px; }
+	#play-gate-icon { width: 72px; height: 72px; margin-bottom: 10px; }
+	#play-gate h1 { font-size: 1.6rem; }
 	#focus-log-diff,
 	#book-guide { font-size: 0.95rem; }
+	#play-btn { width: min(100%, 18rem); }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<script src="goacto-ping.js"></script>
 <script src="play-progress.js"></script>
 	</head>
-	<body>
+	<body class="gate-open">
 		<div id="rotate-hint" role="status">Turn your phone sideways</div>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -244,15 +337,15 @@ body {
 		<!-- Gate: shell paints first; WASM/PCK load only after Play (LCP/TBT/TTI). -->
 		<div id="play-gate">
 			<div id="play-gate-main">
-			<img src="index.icon.png" width="96" height="96" alt="" style="margin-bottom:16px;border-radius:16px" />
-			<h1 style="margin:0 0 8px;font-size:1.75rem;color:#E8A33D">Mindscape</h1>
-			<p style="margin:0 0 20px;opacity:.9;max-width:28rem">A calm focus game from Team GOACTO. Growing Ourselves and Contributing To Others.</p>
-			<p id="focus-log-diff">Mindscape: practice focus as a short browser game. Want a simple daily focus tracker? Try <a href="https://focus.goacto.com">Focus Log</a>.</p>
-			<!-- Zach: please approve the three lines under the tagline before we lock the copy. -->
-			<p id="session-what" style="margin:0 0 10px;font-size:.95rem;opacity:.9;max-width:28rem">A session is a few quiet minutes of real focus.</p>
-			<p id="wifi-hint" style="margin:0 0 8px;font-size:.9rem;opacity:.85">Use Wi-Fi</p>
-			<p id="load-size" style="margin:0 0 24px;font-size:.9rem;opacity:.7">Loads about 85 MB the first time.</p>
-			<button id="play-btn" type="button" style="appearance:none;border:0;border-radius:999px;padding:14px 28px;background:#E8A33D;color:#1a1a1a;font-weight:700;font-size:1.05rem;cursor:pointer">Play</button>
+			<img id="play-gate-icon" src="index.icon.png" width="88" height="88" alt="" />
+			<h1>Mindscape</h1>
+			<p id="play-gate-tagline">A calm focus game from Team GOACTO. Growing Ourselves and Contributing To Others.</p>
+			<p id="early-access">Early access. Free to play in your browser.</p>
+			<button id="play-btn" type="button">Play free now</button>
+			<p id="session-what">A session is a few quiet minutes of real focus.</p>
+			<p id="wifi-hint">Use Wi-Fi</p>
+			<p id="load-size">Loads about 85 MB the first time.</p>
+			<p id="focus-log-diff">Mindscape: practice focus as a short browser game. Want a simple daily focus tracker? Try <span class="focus-log-wrap"><a href="https://focus.goacto.com">Focus Log</a>.</span></p>
 			<div id="gate-progress-wrap" data-active="0" aria-live="polite">
 				<div id="gate-progress" role="progressbar" aria-label="Game download progress" aria-valuemin="0">
 					<div id="gate-progress-fill"></div>
@@ -298,6 +391,7 @@ body {
 
 	function hideGate() {
 		gate.style.display = 'none';
+		document.body.classList.remove('gate-open');
 	}
 
 	function startEngine() {
