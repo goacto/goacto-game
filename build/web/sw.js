@@ -4,14 +4,17 @@
  */
 'use strict';
 
-const CACHE_NAME = 'mindscape-shell-v1';
+const CACHE_NAME = 'mindscape-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/play-progress.js',
   '/resume-progress.js',
   '/sound-toggle.js',
+  '/save-code.js',
   '/sw-register.js',
+  '/robots.txt',
+  '/sitemap.xml',
   '/manifest.webmanifest',
   '/index.icon.png',
   '/index.png',

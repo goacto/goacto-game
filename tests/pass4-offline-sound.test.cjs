@@ -55,7 +55,7 @@ function visibleCopy(source) {
 
 test("service worker file caches the static shell with cache-first fallback", () => {
   assert.equal(fs.existsSync(swPath), true, "sw.js missing");
-  assert.match(swSrc, /mindscape-shell-v1/);
+  assert.match(swSrc, /mindscape-shell-v2/);
   assert.match(swSrc, /caches\.open/);
   assert.match(swSrc, /caches\.match/);
   assert.match(swSrc, /fetch\(request\)/);
@@ -72,7 +72,10 @@ test("service worker file caches the static shell with cache-first fallback", ()
     "play-progress.js",
     "resume-progress.js",
     "sound-toggle.js",
+    "save-code.js",
     "sw-register.js",
+    "robots.txt",
+    "sitemap.xml",
     "manifest.webmanifest",
     "index.icon.png",
     "index.png",
