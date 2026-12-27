@@ -170,6 +170,7 @@ body {
 }
 @media (orientation: portrait) and (max-width: 500px) {
 	#rotate-hint { display: block; }
+	body:not(.gate-open) #play-hud { top: 52px; }
 }
 body.gate-open #rotate-hint { display: none; }
 
@@ -263,6 +264,13 @@ body.gate-open #rotate-hint { display: none; }
 #play-btn:focus-visible,
 #continue-btn:focus-visible,
 #sound-toggle:focus-visible,
+#nightlight-toggle:focus-visible,
+#hud-nightlight:focus-visible,
+#breath-ring-btn:focus-visible,
+#infuse-lantern-btn:focus-visible,
+#hud-breath-ring:focus-visible,
+#hud-infuse-lantern:focus-visible,
+#breath-ring-close:focus-visible,
 #save-code-btn:focus-visible,
 #save-code-export:focus-visible,
 #save-code-import:focus-visible,
@@ -382,6 +390,195 @@ a:focus-visible {
 	border-color: #E8A33D;
 	color: #E8A33D;
 }
+#nightlight-toggle,
+#hud-nightlight,
+#breath-ring-btn,
+#infuse-lantern-btn,
+#hud-breath-ring,
+#hud-infuse-lantern,
+#breath-ring-close {
+	appearance: none;
+	border: 1px solid #5a5348;
+	border-radius: 999px;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 10px 16px;
+	background: transparent;
+	color: #c8c0b4;
+	font-weight: 600;
+	font-size: 0.9rem;
+	line-height: 1.2;
+	cursor: pointer;
+	box-sizing: border-box;
+}
+#nightlight-toggle {
+	margin: 0 0 8px;
+}
+#nightlight-toggle[aria-pressed="true"],
+#hud-nightlight[aria-pressed="true"],
+#breath-ring-btn[aria-pressed="true"],
+#infuse-lantern-btn[aria-pressed="true"],
+#hud-breath-ring[aria-pressed="true"],
+#hud-infuse-lantern[aria-pressed="true"] {
+	border-color: #E8A33D;
+	color: #E8A33D;
+}
+#daily-card,
+#play-hud {
+	width: min(28rem, 100%);
+	max-width: 100%;
+	box-sizing: border-box;
+	text-align: center;
+}
+#daily-card {
+	margin: 0 0 16px;
+	padding: 12px;
+	border: 1px solid #3a342c;
+	border-radius: 16px;
+	background: #161616;
+}
+#daily-card h2,
+#play-hud h2 {
+	margin: 0 0 6px;
+	font-size: 1rem;
+	line-height: 1.3;
+	color: #E8A33D;
+}
+#daily-goal,
+#hud-daily-goal,
+#daily-status,
+#hud-daily-status,
+#daily-streak,
+#hud-daily-streak {
+	margin: 0 0 8px;
+	max-width: 100%;
+	font-size: 0.9rem;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+#daily-actions,
+#hud-daily-actions,
+.lantern-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	max-width: 100%;
+}
+.lantern-row {
+	margin: 0 0 8px;
+}
+.lantern {
+	width: 18px;
+	height: 24px;
+	border-radius: 9px 9px 6px 6px;
+	border: 1px solid #5a5348;
+	background: #2a261f;
+	box-sizing: border-box;
+}
+.lantern[data-lit="1"] {
+	background: #E8A33D;
+	border-color: #E8A33D;
+	box-shadow: 0 0 8px rgba(232, 163, 61, 0.45);
+}
+#play-hud {
+	position: fixed;
+	left: 0;
+	right: 0;
+	top: 0;
+	z-index: 30;
+	width: 100%;
+	padding: 8px 10px;
+	background: rgba(18, 18, 18, 0.92);
+	color: #f5f0e8;
+	font-family: system-ui, -apple-system, sans-serif;
+}
+#play-hud[hidden] {
+	display: none;
+}
+#play-hud-inner {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+#breath-ring-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	padding: 24px 16px;
+	background: rgba(18, 18, 18, 0.88);
+	color: #f5f0e8;
+	font-family: system-ui, -apple-system, sans-serif;
+	text-align: center;
+	box-sizing: border-box;
+}
+#breath-ring-overlay[hidden] {
+	display: none;
+}
+#breath-ring-visual {
+	width: 120px;
+	height: 120px;
+	border-radius: 50%;
+	border: 4px solid #E8A33D;
+	box-sizing: border-box;
+	animation: breath-ring-cycle 4.1s ease-in-out 1;
+}
+#breath-ring-visual[data-motion="reduce"] {
+	animation: none;
+}
+@keyframes breath-ring-cycle {
+	0% { transform: scale(0.82); opacity: 0.7; }
+	40% { transform: scale(1.12); opacity: 1; }
+	55% { transform: scale(1.12); opacity: 1; }
+	100% { transform: scale(0.82); opacity: 0.75; }
+}
+#nightlight-veil {
+	display: none;
+	pointer-events: none;
+	position: fixed;
+	inset: 0;
+	z-index: 12;
+	background: rgba(232, 163, 61, 0.08);
+}
+body.nightlight {
+	background-color: #1a140e;
+}
+body.nightlight #canvas {
+	filter: sepia(0.28) saturate(0.82) brightness(0.86);
+}
+body.nightlight #play-gate,
+body.nightlight #play-hud,
+body.nightlight #breath-ring-overlay {
+	background: #1a140e;
+}
+body.nightlight #nightlight-veil {
+	display: block;
+}
+html[data-nightlight-motion="reduce"] body.nightlight #canvas {
+	filter: sepia(0.22) saturate(0.88) brightness(0.9);
+}
+html[data-nightlight-motion="reduce"] .lantern[data-lit="1"] {
+	box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	#breath-ring-visual {
+		animation: none;
+	}
+	.lantern[data-lit="1"] {
+		box-shadow: none;
+	}
+}
 #session-what,
 #wifi-hint,
 #load-size {
@@ -482,9 +679,18 @@ a:focus-visible {
 	#play-btn { width: min(100%, 18rem); }
 	#continue-btn { width: min(100%, 20rem); }
 	#sound-toggle { max-width: 100%; }
+	#nightlight-toggle,
+	#hud-nightlight,
+	#breath-ring-btn,
+	#infuse-lantern-btn,
+	#hud-breath-ring,
+	#hud-infuse-lantern,
+	#breath-ring-close { max-width: 100%; }
 	#save-code-btn,
 	#save-code-export,
 	#save-code-import { max-width: 100%; }
+	#daily-card,
+	#play-hud { padding-left: 8px; padding-right: 8px; }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -494,12 +700,15 @@ a:focus-visible {
 <script src="resume-progress.js"></script>
 <script src="sound-toggle.js"></script>
 <script src="save-code.js"></script>
+<script src="daily-challenge.js"></script>
+<script src="nightlight.js"></script>
 <script src="sw-register.js"></script>
 	</head>
 	<body class="gate-open">
 		<a class="skip-link" href="#main-content">Skip to content</a>
 		<div id="rotate-hint" role="status">Turn your phone sideways</div>
 		<main id="main-content" tabindex="-1">
+		<div id="nightlight-veil" aria-hidden="true"></div>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -527,6 +736,25 @@ a:focus-visible {
 			<p id="session-what">A session is a few quiet minutes of real focus.</p>
 			<p id="wifi-hint">Use Wi-Fi</p>
 			<p id="load-size">Loads about 85 MB the first time.</p>
+			<section id="daily-card" data-daily-card aria-labelledby="daily-title">
+				<h2 id="daily-title" data-daily-title>Daily Contribution Challenge</h2>
+				<p id="daily-goal" data-daily-goal>Complete 1 Breath Ring or Infuse 1 Lantern Stage today</p>
+				<p id="daily-streak" data-daily-streak>7-Day Lantern Streak: 0 of 7</p>
+				<div class="lantern-row" aria-hidden="true">
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+				</div>
+				<p id="daily-status" data-daily-status aria-live="polite">Complete 1 Breath Ring or Infuse 1 Lantern Stage today</p>
+				<div id="daily-actions">
+					<button id="breath-ring-btn" type="button" data-breath-ring aria-pressed="false">Breath Ring</button>
+					<button id="infuse-lantern-btn" type="button" data-infuse-lantern aria-pressed="false">Infuse Lantern</button>
+				</div>
+			</section>
 			<p id="focus-log-diff">Mindscape: practice focus as a short browser game. Want a simple daily focus tracker? Try <span class="focus-log-wrap"><a href="https://focus.goacto.com">Focus Log</a>.</span></p>
 			<div id="gate-progress-wrap" data-active="0" aria-live="polite">
 				<div id="gate-progress" role="progressbar" aria-label="Game download progress" aria-valuemin="0">
@@ -537,6 +765,7 @@ a:focus-visible {
 			</div>
 			<footer id="shell-footer">
 				<button id="sound-toggle" type="button" aria-pressed="false" aria-label="Sound off">Sound off</button>
+				<button id="nightlight-toggle" type="button" data-nightlight-toggle aria-pressed="false" aria-label="Nightlight off">Nightlight off</button>
 				<button id="save-code-btn" type="button" aria-expanded="false" aria-controls="save-code-panel">Save Code</button>
 				<div id="save-code-panel" hidden>
 					<label for="save-code-input">Paste a save code</label>
@@ -550,6 +779,33 @@ a:focus-visible {
 				<a id="book-guide" href="https://goacto.com/pages/free-book-guide">Free one-page book guide</a>
 				<a id="ecosystem-games" href="https://goacto.com/pages/games" target="_blank" rel="noopener noreferrer">Explore all GOACTO games and tools</a>
 			</footer>
+		</div>
+		<div id="play-hud" data-daily-card hidden>
+			<div id="play-hud-inner">
+				<h2 data-daily-title>Daily Contribution Challenge</h2>
+				<p id="hud-daily-goal" data-daily-goal>Complete 1 Breath Ring or Infuse 1 Lantern Stage today</p>
+				<p id="hud-daily-streak" data-daily-streak>7-Day Lantern Streak: 0 of 7</p>
+				<div class="lantern-row" aria-hidden="true">
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+					<span class="lantern" data-lantern data-lit="0"></span>
+				</div>
+				<p id="hud-daily-status" data-daily-status aria-live="polite">Complete 1 Breath Ring or Infuse 1 Lantern Stage today</p>
+				<div id="hud-daily-actions">
+					<button id="hud-breath-ring" type="button" data-breath-ring aria-pressed="false">Breath Ring</button>
+					<button id="hud-infuse-lantern" type="button" data-infuse-lantern aria-pressed="false">Infuse Lantern</button>
+					<button id="hud-nightlight" type="button" data-nightlight-toggle aria-pressed="false" aria-label="Nightlight off">Nightlight off</button>
+				</div>
+			</div>
+		</div>
+		<div id="breath-ring-overlay" hidden>
+			<div id="breath-ring-visual" data-motion="full" aria-hidden="true"></div>
+			<p id="breath-ring-phase">Breathe in with the ring.</p>
+			<button id="breath-ring-close" type="button">Done</button>
 		</div>
 		</main>
 		<script>
@@ -606,6 +862,17 @@ a:focus-visible {
 	};
 	SC.bindSaveCode(document, storage(), window);
 
+	const DC = window.GoactoDailyChallenge || {
+		bindDailyChallenge: function () { return null; },
+		showPlayHud: function () { return false; },
+	};
+	DC.bindDailyChallenge(document, storage(), window);
+
+	const NL = window.GoactoNightlight || {
+		bindNightlightGroup: function () { return false; },
+	};
+	NL.bindNightlightGroup(document, storage(), window);
+
 	function refreshResumeCta() {
 		resumeVisit = RP.applyResumeCta(btn, continueBtn, storage());
 		return resumeVisit;
@@ -660,6 +927,7 @@ a:focus-visible {
 	function hideGate() {
 		gate.style.display = 'none';
 		document.body.classList.remove('gate-open');
+		DC.showPlayHud(document);
 	}
 
 	function startEngine(fromResume) {

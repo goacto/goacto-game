@@ -37,7 +37,7 @@
     if (!storage || typeof storage.getItem !== 'function') return data;
     const keys = listKeys(storage);
     if (keys.length === 0 && typeof storage.getItem === 'function') {
-      ['mindscape:progress:v1', 'mindscape:sound:v1'].forEach(function (key) {
+      ['mindscape:progress:v1', 'mindscape:sound:v1', 'mindscape:daily:v1', 'mindscape:nightlight:v1'].forEach(function (key) {
         const value = storage.getItem(key);
         if (value != null) data[key] = String(value);
       });

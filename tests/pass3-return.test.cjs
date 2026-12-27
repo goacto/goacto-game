@@ -84,7 +84,7 @@ test("og:image and PWA manifest tags are present", () => {
 
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   assert.equal(manifest.name, "Mindscape by GOACTO");
-  assert.equal(manifest.theme_color, "#121212");
+  assert.equal(manifest.theme_color, "#E8A33D");
   assert.equal(manifest.background_color, "#121212");
   assert.equal(manifest.display, "standalone");
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 1);
