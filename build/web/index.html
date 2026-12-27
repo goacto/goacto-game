@@ -263,13 +263,104 @@ body.gate-open #rotate-hint { display: none; }
 #play-btn:focus-visible,
 #continue-btn:focus-visible,
 #sound-toggle:focus-visible,
+#save-code-btn:focus-visible,
+#save-code-export:focus-visible,
+#save-code-import:focus-visible,
+#save-code-input:focus-visible,
 #focus-log-diff a:focus-visible,
 #book-guide:focus-visible,
 #ecosystem-games:focus-visible,
+.skip-link:focus-visible,
 button:focus-visible,
 a:focus-visible {
 	outline: 3px solid #E8A33D;
 	outline-offset: 3px;
+}
+.skip-link {
+	position: absolute;
+	left: 8px;
+	top: 8px;
+	z-index: 100;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 10px 14px;
+	background: #E8A33D;
+	color: #1a1a1a;
+	font-family: system-ui, -apple-system, sans-serif;
+	font-weight: 700;
+	font-size: 0.95rem;
+	line-height: 1.2;
+	text-decoration: none;
+	border-radius: 8px;
+	transform: translateY(-160%);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+	transform: none;
+}
+#main-content {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+}
+#save-code-btn,
+#save-code-export,
+#save-code-import {
+	appearance: none;
+	border: 1px solid #5a5348;
+	border-radius: 999px;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 10px 16px;
+	background: transparent;
+	color: #c8c0b4;
+	font-weight: 600;
+	font-size: 0.9rem;
+	line-height: 1.2;
+	cursor: pointer;
+	box-sizing: border-box;
+}
+#save-code-btn {
+	margin: 0 0 8px;
+}
+#save-code-panel {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+	width: min(20rem, 100%);
+	margin: 0 0 8px;
+	box-sizing: border-box;
+}
+#save-code-panel[hidden] {
+	display: none;
+}
+#save-code-input {
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 12px;
+	border: 1px solid #5a5348;
+	border-radius: 8px;
+	background: #121212;
+	color: #f5f0e8;
+	font: inherit;
+	box-sizing: border-box;
+	resize: vertical;
+}
+#save-code-status {
+	margin: 0;
+	min-height: 1.2em;
+	font-size: 0.85rem;
+	opacity: 0.85;
+}
+#save-code-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
 }
 #sound-toggle {
 	appearance: none;
@@ -391,6 +482,9 @@ a:focus-visible {
 	#play-btn { width: min(100%, 18rem); }
 	#continue-btn { width: min(100%, 20rem); }
 	#sound-toggle { max-width: 100%; }
+	#save-code-btn,
+	#save-code-export,
+	#save-code-import { max-width: 100%; }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -399,10 +493,13 @@ a:focus-visible {
 <script src="play-progress.js"></script>
 <script src="resume-progress.js"></script>
 <script src="sound-toggle.js"></script>
+<script src="save-code.js"></script>
 <script src="sw-register.js"></script>
 	</head>
 	<body class="gate-open">
+		<a class="skip-link" href="#main-content">Skip to content</a>
 		<div id="rotate-hint" role="status">Turn your phone sideways</div>
+		<main id="main-content" tabindex="-1">
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -440,10 +537,21 @@ a:focus-visible {
 			</div>
 			<footer id="shell-footer">
 				<button id="sound-toggle" type="button" aria-pressed="false" aria-label="Sound off">Sound off</button>
+				<button id="save-code-btn" type="button" aria-expanded="false" aria-controls="save-code-panel">Save Code</button>
+				<div id="save-code-panel" hidden>
+					<label for="save-code-input">Paste a save code</label>
+					<textarea id="save-code-input" rows="2" spellcheck="false" autocomplete="off"></textarea>
+					<div id="save-code-actions">
+						<button id="save-code-export" type="button">Export</button>
+						<button id="save-code-import" type="button">Import</button>
+					</div>
+					<p id="save-code-status" aria-live="polite"></p>
+				</div>
 				<a id="book-guide" href="https://goacto.com/pages/free-book-guide">Free one-page book guide</a>
 				<a id="ecosystem-games" href="https://goacto.com/pages/games" target="_blank" rel="noopener noreferrer">Explore all GOACTO games and tools</a>
 			</footer>
 		</div>
+		</main>
 		<script>
 (function () {
 	const gate = document.getElementById('play-gate');
@@ -486,11 +594,17 @@ a:focus-visible {
 
 	const ST = window.GoactoSoundToggle || {
 		bindSoundToggle: function () { return true; },
+		applySoundToggle: function () { return true; },
 		playTapIfUnmuted: function () { return false; },
 		readMuted: function () { return true; },
 	};
 	const soundBtn = document.getElementById('sound-toggle');
 	if (soundBtn) ST.bindSoundToggle(soundBtn, storage(), window);
+
+	const SC = window.GoactoSaveCode || {
+		bindSaveCode: function () { return null; },
+	};
+	SC.bindSaveCode(document, storage(), window);
 
 	function refreshResumeCta() {
 		resumeVisit = RP.applyResumeCta(btn, continueBtn, storage());
@@ -527,6 +641,10 @@ a:focus-visible {
 	}
 
 	refreshResumeCta();
+	window.addEventListener('mindscape:save-imported', function () {
+		if (soundBtn) ST.applySoundToggle(soundBtn, ST.readMuted(storage()));
+		if (!started) refreshResumeCta();
+	});
 	detectGodotSave().then(function (found) {
 		if (!found) return;
 		RP.markLocalProgress(storage(), { saved: true, spot: 'saved-game' });
