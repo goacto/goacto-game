@@ -111,6 +111,9 @@
       buttons[i].addEventListener('click', function () {
         on = toggleNightlight(storage);
         syncAll(on);
+        if (target && typeof target.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          target.dispatchEvent(new CustomEvent('mindscape:loop-updated'));
+        }
       });
     }
     if (target && typeof target.addEventListener === 'function') {

@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'mindscape-shell-v3';
+const CACHE_NAME = 'mindscape-shell-v4';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -14,6 +14,8 @@ const SHELL_ASSETS = [
   '/save-code.js',
   '/daily-challenge.js',
   '/nightlight.js',
+  '/badges.js',
+  '/keyboard-nav.js',
   '/sw-register.js',
   '/robots.txt',
   '/sitemap.xml',

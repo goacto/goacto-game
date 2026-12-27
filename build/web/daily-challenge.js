@@ -243,6 +243,9 @@
       for (let i = 0; i < cards.length; i += 1) applyDailyView(cards[i], state);
       const hud = root.querySelector ? root.querySelector('#play-hud') : null;
       if (hud) applyDailyView(hud, state);
+      if (target && typeof target.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        target.dispatchEvent(new CustomEvent('mindscape:loop-updated'));
+      }
       return state;
     }
 

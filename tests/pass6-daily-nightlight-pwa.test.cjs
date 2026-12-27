@@ -259,7 +259,7 @@ test("PWA manifest uses GOACTO amber and night colors and stays linked", () => {
   assert.equal(manifest.start_url, "/");
   assert.match(swSrc, /\/daily-challenge\.js/);
   assert.match(swSrc, /\/nightlight\.js/);
-  assert.match(swSrc, /mindscape-shell-v3/);
+  assert.match(swSrc, /mindscape-shell-v4/);
 });
 
 test("Pass 6 keeps Pass 5 landmarks, Save Code, and copy rules", () => {
