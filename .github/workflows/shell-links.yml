@@ -15,3 +15,5 @@ jobs:
           node-version: "22"
       - name: Fail if Focus Log or the free book guide leaves the web shell
         run: node --test tests/shell-links.test.cjs tests/pass1-entry.test.cjs tests/pass2-footer.test.cjs tests/pass3-return.test.cjs tests/play-progress.test.cjs tests/goacto-ping.test.cjs
+      - name: Fail if Mindscape SEO files, title, or JSON-LD drift from the brief
+        run: node --test tests/seo-technical.test.cjs
