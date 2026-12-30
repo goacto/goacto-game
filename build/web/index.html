@@ -305,14 +305,17 @@ a:focus-visible {
 	white-space: nowrap;
 }
 #focus-log-diff a {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 44px;
-	min-width: 44px;
-	padding: 10px 0;
 	font-weight: 700;
 	white-space: nowrap;
+	position: relative;
+}
+/* The link stays the size of its text, so the sentence keeps normal line spacing
+   and the default focus ring sits outside the text. This invisible box extends
+   the tap area to at least 44px tall without changing the layout. */
+#focus-log-diff a::before {
+	content: "";
+	position: absolute;
+	inset: -12px -4px;
 }
 #shell-footer {
 	flex: 0 0 auto;

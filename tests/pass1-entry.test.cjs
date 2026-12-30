@@ -46,14 +46,15 @@ test("390px framing keeps overflow clipped and 44px tap targets", () => {
   assert.match(html, /overflow-x:\s*hidden/);
   assert.match(html, /#play-btn\s*\{[^}]*min-height:\s*48px/);
   assert.match(html, /#play-btn\s*\{[^}]*min-width:\s*44px/);
-  assert.match(html, /#focus-log-diff a\s*\{[^}]*min-height:\s*44px/);
+  // The Focus Log link is text-sized; its 44px tap area comes from the ::before box, measured in focus-log-spacing.
+  assert.match(html, /#focus-log-diff a::before\s*\{[^}]*inset:\s*-12px/);
   assert.match(html, /#book-guide\s*\{[^}]*min-height:\s*44px/);
   assert.match(html, /@media \(max-width: 390px\)/);
   assert.match(html, /\.focus-log-wrap\s*\{[^}]*white-space:\s*nowrap/);
   assert.equal((html.match(/white-space:\s*nowrap/g) || []).length, 2, "only the short Focus Log label stays unwrapped");
   assert.match(html, /<a href="https:\/\/focus\.goacto\.com">Focus Log<\/a>\./);
   assert.equal(html.includes("Focus Log</a> ."), false, "no stray space before the Focus Log period");
-  assert.match(html, /#focus-log-diff a\s*\{[^}]*padding:\s*10px 0/);
+  assert.match(html, /#focus-log-diff a\s*\{[^}]*position:\s*relative/);
 });
 
 test("rotate hint stays off the first-minute gate and keeps the phone-frame rules", () => {
