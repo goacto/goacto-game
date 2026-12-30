@@ -305,22 +305,17 @@ a:focus-visible {
 	white-space: nowrap;
 }
 #focus-log-diff a {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 44px;
-	min-width: 44px;
-	padding: 10px 0;
 	font-weight: 700;
 	white-space: nowrap;
-	/* The 44px tap box is taller than a text line. Pull the extra height out of
-	   the line box so the Focus Log sentence keeps normal line spacing. */
-	margin-block: -20px;
-	vertical-align: middle;
+	position: relative;
 }
-/* Keep the keyboard focus ring around the link text, not the taller tap box. */
-#focus-log-diff a:focus-visible {
-	outline-offset: -14px;
+/* The link stays the size of its text, so the sentence keeps normal line spacing
+   and the default focus ring sits outside the text. This invisible box extends
+   the tap area to at least 44px tall without changing the layout. */
+#focus-log-diff a::before {
+	content: "";
+	position: absolute;
+	inset: -12px -4px;
 }
 #shell-footer {
 	flex: 0 0 auto;
