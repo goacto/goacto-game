@@ -313,6 +313,10 @@ a:focus-visible {
 	padding: 10px 0;
 	font-weight: 700;
 	white-space: nowrap;
+	/* The 44px tap box is taller than a text line. Pull the extra height out of
+	   the line box so the Focus Log sentence keeps normal line spacing. */
+	margin-block: -20px;
+	vertical-align: middle;
 }
 #shell-footer {
 	flex: 0 0 auto;
