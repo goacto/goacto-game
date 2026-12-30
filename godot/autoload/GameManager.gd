@@ -4,7 +4,7 @@ extends Node
 
 # Version and Build Info
 const VERSION: String = "v0.1.0-prototype"
-const BUILD_TIMESTAMP: String = "20261223-020331"  # UTC timestamp: YYYYMMDD-HHMMSS
+const BUILD_TIMESTAMP: String = "20261230-225649"  # UTC timestamp: YYYYMMDD-HHMMSS
 
 # Game States
 enum GameState {
@@ -251,8 +251,8 @@ func _create_version_overlay() -> void:
 	feedback_btn.offset_top = -30
 	feedback_btn.offset_bottom = -10
 	feedback_btn.add_theme_font_size_override("font_size", 12)
-	feedback_btn.add_theme_color_override("font_color", Color(0.5, 0.7, 0.9, 0.5))
-	feedback_btn.add_theme_color_override("font_hover_color", Color(0.5, 0.7, 0.9, 0.9))
+	feedback_btn.add_theme_color_override("font_color", Color(0.960784, 0.937255, 0.878431, 0.8))  # Cream, quiet but >= 4.5:1
+	feedback_btn.add_theme_color_override("font_hover_color", Color(0.960784, 0.937255, 0.878431, 1))  # Cream, hover still brighter
 	feedback_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	feedback_btn.pressed.connect(_open_feedback_form)
 	version_overlay.add_child(feedback_btn)
