@@ -318,6 +318,10 @@ a:focus-visible {
 	margin-block: -20px;
 	vertical-align: middle;
 }
+/* Keep the keyboard focus ring around the link text, not the taller tap box. */
+#focus-log-diff a:focus-visible {
+	outline-offset: -14px;
+}
 #shell-footer {
 	flex: 0 0 auto;
 	display: flex;

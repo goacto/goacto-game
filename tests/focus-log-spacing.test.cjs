@@ -45,3 +45,10 @@ test("Focus Log sentence copy stays player-safe", () => {
   assert.equal(/\$\d/.test(text), false, "no prices");
   assert.equal(/zach/i.test(text), false, "no personal names");
 });
+
+test("Focus Log keyboard ring stays around the link text", () => {
+  const focus = rule("#focus-log-diff a:focus-visible");
+  const m = focus.match(/outline-offset:\s*(-?\d+(?:\.\d+)?)px/);
+  assert.ok(m, "outline-offset is set for the focused Focus Log link");
+  assert.ok(parseFloat(m[1]) <= -10, "focus ring must be pulled in to the link text, got " + m[1]);
+});
