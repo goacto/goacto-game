@@ -171,7 +171,7 @@ layout_mode = 2
 
 [node name="GOACTOLabel" type="Label" parent="CenterContainer/VBox" unique_id=1394490570]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.42, 0.25, 0.8)
+theme_override_colors/font_color = Color(0.909804, 0.639216, 0.239216, 1)
 theme_override_font_sizes/font_size = 14
 text = "Growing Ourselves And Contributing To Others"
 horizontal_alignment = 1

@@ -104,3 +104,21 @@ test("Report Bugs and Share Feedback hover stays brighter than its resting state
   assert.ok(hr >= MIN, "feedback hover contrast " + hr.toFixed(2) + ":1 is below " + MIN);
   assert.ok(hr > rr, "feedback hover (" + hr.toFixed(2) + ") is not brighter than rest (" + rr.toFixed(2) + ")");
 });
+
+function missionLineColor() {
+  const tscn = fs.readFileSync(path.join(ROOT, "godot/scenes/main_menu/main_menu.tscn"), "utf8");
+  const start = tscn.indexOf('[node name="GOACTOLabel"');
+  assert.ok(start >= 0, "GOACTOLabel node missing");
+  const end = tscn.indexOf("\n[node ", start + 1);
+  const block = tscn.slice(start, end < 0 ? undefined : end);
+  assert.ok(block.includes('text = "Growing Ourselves And Contributing To Others"'), "mission line wording changed");
+  const c = override(block, "font_color");
+  assert.ok(c, "GOACTOLabel font_color override missing");
+  return c;
+}
+
+test("Mission line under the menu is at least 4.5:1 on the menu background", () => {
+  const c = missionLineColor();
+  const r = contrast(over(c, MENU_BG), MENU_BG);
+  assert.ok(r >= MIN, "mission line contrast " + r.toFixed(2) + ":1 is below " + MIN);
+});
